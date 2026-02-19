@@ -42,16 +42,7 @@ function Home() {
                 }));
 
                 setMovies(categoryData);
-
-                // Set Featured Movie (Pick a random one from Trending or Avengers)
-                if (categoryData["Trending"] && categoryData["Trending"].length > 0) {
-                    const randomMovie = categoryData["Trending"][Math.floor(Math.random() * categoryData["Trending"].length)];
-                    // Fetch full details for featured movie to get Plot/Backdrop-like data
-                    const fullDetails = await getMovieDetails(randomMovie.imdbID);
-                    if (fullDetails.Response === 'True') {
-                        setFeaturedMovie(fullDetails);
-                    }
-                }
+                // Removed redundant featuredMovie logic as HeroBanner fetches its own data now
 
             } catch (error) {
                 console.error("Failed to load initial data", error);
@@ -100,8 +91,12 @@ function Home() {
         return (
             <div className="bg-netflix-deepBlack min-h-screen font-sans text-white">
                 <Navbar onSearch={() => { }} />
-                <div className="h-[50vh] md:h-[80vh] bg-netflix-gray/20 animate-pulse mb-8 relative">
-                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-netflix-deepBlack to-transparent"></div>
+                {/* Hero Skeleton */}
+                <div className="relative min-h-[90vh] w-full flex items-center justify-center bg-netflix-deepBlack">
+                    <div className="animate-pulse flex flex-col items-center">
+                        <div className="h-10 w-64 bg-gray-700 rounded mb-4"></div>
+                        <div className="h-6 w-48 bg-gray-800 rounded"></div>
+                    </div>
                 </div>
                 <div className="-mt-32 relative z-20 space-y-8">
                     <SkeletonRow />
@@ -149,7 +144,7 @@ function Home() {
             ) : (
                 <>
                     {/* Main View */}
-                    <HeroBanner movie={featuredMovie} onOpenModal={setSelectedMovie} />
+                    <HeroBanner onOpenModal={setSelectedMovie} />
 
                     <div className="pb-10 -mt-10 md:-mt-32 relative z-20 space-y-8">
                         {myList.length > 0 && (

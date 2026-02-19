@@ -1,11 +1,61 @@
-import React from 'react';
-import { Clock, Monitor } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Clock, Monitor, AlertCircle } from 'lucide-react';
+import { getMovieByTitle } from '../api/omdb';
+import SkeletonRow from './Skeleton'; // Or a dedicated HeroSkeleton if available, using existing Skeleton for now or custom loading
 
-const HeroBanner = ({ movie, onOpenModal }) => {
+const HeroBanner = ({ onOpenModal }) => {
+    const [movie, setMovie] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const fetchHeroMovie = async () => {
+            setLoading(true);
+            try {
+                // Fetch Avengers: Age of Ultron as requested
+                const data = await getMovieByTitle("Avengers: Age of Ultron");
+                if (data.Response === 'True') {
+                    setMovie(data);
+                    // Debug log as requested, to be removed later if needed, but useful for verification now
+                    console.log("Hero Movie Data:", data);
+                } else {
+                    setError(data.Error);
+                }
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchHeroMovie();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="relative min-h-[90vh] w-full flex items-center justify-center bg-netflix-deepBlack">
+                <div className="animate-pulse flex flex-col items-center">
+                    <div className="h-10 w-64 bg-gray-700 rounded mb-4"></div>
+                    <div className="h-6 w-48 bg-gray-800 rounded"></div>
+                </div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="relative min-h-[50vh] w-full flex flex-col items-center justify-center bg-netflix-deepBlack text-red-500">
+                <AlertCircle className="w-12 h-12 mb-4" />
+                <p className="text-xl font-bold">Failed to load featured title</p>
+                <p className="text-sm text-gray-400">{error}</p>
+            </div>
+        );
+    }
+
     if (!movie) return null;
 
     // OMDb structure mapping
-    const backdropImage = movie.Poster; // OMDb lacks backdrops, use Poster
+    const backdropImage = movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/1920x1080?text=No+Image";
     const rating = movie.imdbRating || "N/A";
     const year = movie.Year;
 
